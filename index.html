@@ -1,0 +1,276 @@
+<!DOCTYPE html>
+<html lang="si">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Grade 11 Business Studies - Unit 01 Royal Exam</title>
+    <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Sinhala:wght@400;700&family=Cinzel:wght@700&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --bg-color: #000000;
+            --card-bg: #121212;
+            --gold: #d4af37;
+            --white: #e0e0e0;
+            --correct: #27ae60;
+            --wrong: #c0392b;
+        }
+
+        body {
+            font-family: 'Noto Sans Sinhala', sans-serif;
+            background-color: var(--bg-color);
+            color: var(--white);
+            margin: 0; padding: 0;
+        }
+
+        .screen { display: none; padding: 20px; text-align: center; }
+        .active { display: block; animation: fadeIn 0.8s ease-in; }
+        @keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
+
+        .cover-box {
+            max-width: 600px; margin: 100px auto;
+            border: 2px solid var(--gold); padding: 40px;
+            border-radius: 15px; box-shadow: 0 0 30px rgba(212, 175, 55, 0.3);
+        }
+        h1 { font-family: 'Cinzel', serif; color: var(--gold); font-size: 2.5rem; }
+
+        .btn {
+            background: var(--gold); color: black;
+            padding: 15px 40px; border: none; border-radius: 30px;
+            font-weight: bold; cursor: pointer; font-size: 1.1rem;
+            transition: 0.3s; margin-top: 20px;
+        }
+        .btn:hover { transform: scale(1.05); box-shadow: 0 0 20px var(--gold); }
+
+        .quiz-container { max-width: 800px; margin: 20px auto; text-align: left; }
+        .q-card {
+            background: var(--card-bg); padding: 25px;
+            border-radius: 15px; margin-bottom: 20px; border-left: 5px solid var(--gold);
+            position: relative;
+        }
+        .opt-btn {
+            display: block; width: 100%; padding: 12px;
+            margin: 10px 0; background: #1e1e1e; color: white;
+            border: 1px solid #333; border-radius: 8px; text-align: left;
+            cursor: pointer; transition: 0.2s;
+        }
+        .opt-btn:hover { border-color: var(--gold); }
+        .opt-btn.selected { background: var(--gold); color: black; font-weight: bold; }
+
+        .clear-btn {
+            background: none; border: 1px solid #444; color: #888;
+            font-size: 0.8rem; padding: 5px 10px; border-radius: 5px;
+            cursor: pointer; margin-top: 5px; transition: 0.3s;
+        }
+        .clear-btn:hover { color: var(--wrong); border-color: var(--wrong); }
+
+        #finish-btn { display: none; background: var(--correct); color: white; width: 100%; }
+
+        /* Animation Screen Styles */
+        .loader-container {
+            height: 100vh; display: flex; flex-direction: column;
+            justify-content: center; align-items: center;
+        }
+        .loader-ring {
+            width: 80px; height: 80px; border: 5px solid #1a1a1a;
+            border-top: 5px solid var(--gold); border-radius: 50%;
+            animation: spin 1s linear infinite; margin-bottom: 20px;
+        }
+        @keyframes spin { 0% { transform: rotate(0deg); } 100% { transform: rotate(360deg); } }
+        .pulse-text { color: var(--gold); font-family: 'Cinzel', serif; animation: pulse 1.5s infinite; }
+        @keyframes pulse { 0% { opacity: 0.5; } 50% { opacity: 1; } 100% { opacity: 0.5; } }
+
+        .review-item {
+            text-align: left; background: #161616; padding: 15px;
+            margin-top: 10px; border-radius: 8px; border-bottom: 2px solid #333;
+        }
+        .status-correct { color: var(--correct); font-weight: bold; }
+        .status-wrong { color: var(--wrong); font-weight: bold; }
+    </style>
+</head>
+<body>
+
+    <div id="cover" class="screen active">
+        <div class="cover-box">
+            <h1>Unit Test</h1>
+            <h3>11 ශ්‍රේණිය - ව්‍යාපාර හා ගිණුම්කරණය</h3>
+            <p>1 ඒකකය: ව්‍යාපාර පසුබිම</p>
+            <p>ප්‍රශ්න සංඛ්‍යාව: 50 | කාලය: විනාඩි 90</p>
+            <button class="btn" onclick="startExam()">EXAM එක ආරම්භ කරන්න</button>
+            <h3 style="font-family:Cambria, Cochin, Georgia, Times, 'Times New Roman', serif">Sasanka Senal</h3>
+        </div>
+    </div>
+
+    <div id="quiz-screen" class="screen">
+        <div class="quiz-container">
+            <div id="timer" style="text-align:right; color:var(--gold); font-size:1.5rem; font-weight:bold; margin-bottom:10px;">90:00</div>
+            <div id="questions-area"></div>
+            <button id="finish-btn" class="btn" onclick="processResults()">විභාගය අවසන් කර ලකුණු බලන්න</button>
+        </div>
+    </div>
+
+    <div id="loading-screen" class="screen">
+        <div class="loader-container">
+            <div class="loader-ring"></div>
+            <h2 class="pulse-text">ප්‍රතිඵල ගණනය කරමින් පවතී...</h2>
+            <p style="color:var(--slate)">කරුණාකර රැඳී සිටින්න</p>
+        </div>
+    </div>
+
+    <div id="result-screen" class="screen">
+        <h1>ප්‍රතිඵල වාර්තාව</h1>
+        <div id="final-score" style="font-size: 4rem; color: var(--gold);">00/50</div>
+        <div class="quiz-container" id="review-area"></div>
+        <button class="btn" onclick="location.reload()">නැවත උත්සාහ කරන්න</button>
+    </div>
+
+    <script>
+        const questions = [
+            { q: "මිනිසාට ජීවත් වීමට අත්‍යවශ්‍යම දෑ හඳුන්වන්නේ කුමන නමකින්ද?", options: ["වුවමනා", "අවශ්‍යතා", "සම්පත්", "නිෂ්පාදිත"], correct: 1 },
+            { q: "පහත සඳහන් ඒවායින් 'වුවමනාවක්' සඳහා උදාහරණයක් වන්නේ?", options: ["ආහාර", "ඇඳුම්", "රසවත් ආහාර", "නිවාස"], correct: 2 },
+            { q: "අවශ්‍යතාවල මූලික ලක්ෂණයක් වන්නේ?", options: ["සීමිත වීම", "සංකීර්ණ වීම", "පොදු වීම", "විවිධ වීම"], correct: 2 },
+            { q: "වුවමනා පිළිබඳ නිවැරදි ප්‍රකාශය තෝරන්න.", options: ["සෑම පුද්ගලයෙකුටම පොදු වේ", "සීමිත වේ", "විවිධාකාර වේ", "ජීවත් වීමට අත්‍යවශ්‍ය වේ"], correct: 2 },
+            { q: "භාණ්ඩ හා සේවා නිෂ්පාදනය සඳහා යොදාගන්නා සම්පත් හඳුන්වන්නේ?", options: ["පාරිභෝගික සම්පත්", "නිෂ්පාදන සාධක", "මූල්‍ය සම්පත්", "ව්‍යාපාර සම්පත්"], correct: 1 },
+            { q: "නිෂ්පාදන සාධක හතර වන්නේ?", options: ["භූමිය, ශ්‍රමය, ප්‍රාග්ධනය, ව්‍යවසාය", "මුදල්, ගොඩනැගිලි, යන්ත්‍ර, සේවකයින්", "රජය, බැංකු, පාරිභෝගිකයින්, ව්‍යාපාර", "අමුද්‍රව්‍ය, ශක්තිය, කාලය, දැනුම"], correct: 0 },
+            { q: "භූමිය සඳහා ලැබෙන ප්‍රතිලාභය කුමක්ද?", options: ["ලාභය", "වැටුප්", "පොළිය", "බදු කුලිය"], correct: 3 },
+            { q: "ප්‍රාග්ධනය සඳහා ලැබෙන ප්‍රතිලාභය වන්නේ?", options: ["ලාභය", "බදු කුලිය", "පොළිය", "වැටුප්"], correct: 2 },
+            { q: "ව්‍යවසායකත්වය යන නිෂ්පාදන සාධකයට හිමිවන ප්‍රතිලාභය?", options: ["වැටුප්", "ලාභය", "පොළිය", "කුලිය"], correct: 1 },
+            { q: "ව්‍යාපාරයක අභ්‍යන්තර පරිසරයට අයත් නොවන සාධකය කුමක්ද?", options: ["හිමිකරුවන්", "කළමනාකරුවන්", "තරඟකරුවන්", "සේවකයින්"], correct: 2 },
+            { q: "ව්‍යාපාරයක බාහිර පරිසරයේ ඇති 'අහිතකර' සාධක හඳුන්වන්නේ?", options: ["අවස්ථා", "ශක්තීන්", "දුර්වලතා", "තර්ජන"], correct: 3 },
+            { q: "පාරිභෝගිකයාගේ වුවමනා ඉටු කරන අස්පර්ශනීය දෑ හඳුන්වන්නේ?", options: ["භාණ්ඩ", "සේවා", "අමුද්‍රව්‍ය", "නිෂ්පාදිත"], correct: 1 },
+            { q: "ලාභ අරමුණු කර නොගත් ව්‍යාපාර සඳහා උදාහරණයක්?", options: ["සුපිරි වෙළඳසැල්", "පෞද්ගලික රෝහල්", "රාජ්‍ය නොවන සංවිධාන", "සංයුක්ත මණ්ඩල"], correct: 2 },
+            { q: "ව්‍යාපාර පරිසරය විශ්ලේෂණය කිරීමට යොදාගන්නා මෙවලම?", options: ["SWOT විශ්ලේෂණය", "මූල්‍ය විශ්ලේෂණය", "තත්ත්ව පාලනය", "අයවැය ලේඛනය"], correct: 0 },
+            { q: "SWOT විශ්ලේෂණයේ 'S' අකුරෙන් අදහස් වන්නේ කුමක්ද?", options: ["අවස්ථා", "ශක්තීන්", "පිරිවැය", "සේවා"], correct: 1 },
+            { q: "ව්‍යාපාරයක හිමිකරුවන්ගේ ප්‍රධාන බලාපොරොත්තුව වන්නේ?", options: ["ඉහළ වැටුප් ලැබීම", "ගුණාත්මක භාණ්ඩ ලැබීම", "යෙදවූ ප්‍රාග්ධනයට සාධාරණ ලාභයක් ලැබීම", "බදු සහන ලැබීම"], correct: 2 },
+            { q: "ව්‍යාපාරයක බාහිර පරිසරයට අයත් 'PESTEL' විශ්ලේෂණයේ 'T' යනු?", options: ["කාලය", "තාක්ෂණය", "බදු", "තරඟය"], correct: 1 },
+            { q: "පහත ඒවායින් නිෂ්පාදන භාණ්ඩයක් වන්නේ?", options: ["නිවසේ පරිභෝජනයට ගන්නා පාන්", "පාසල් සිසුවෙකුගේ පොතක්", "බේකරියක් සඳහා මිලදී ගත් පිටි", "සෙල්ලම් බඩුවක්"], correct: 2 },
+            { q: "ව්‍යාපාරවල පැවැත්මට බලපාන පාරිසරික බලපෑම් ප්‍රධාන කොටස් කීයකට බෙදිය හැකිද?", options: ["2", "4", "6", "8"], correct: 0 },
+            { q: "රාජ්‍ය අංශයේ ව්‍යාපාරයක් වන්නේ?", options: ["තනි පුද්ගල ව්‍යාපාර", "සහයෝගිතා සමිති", "රජයේ දෙපාර්තමේන්තු", "සංස්ථාවල පෞද්ගලික කොටස්කරුවන්"], correct: 2 },
+            { q: "ව්‍යාපාරයක 'දුර්වලතාවයක්' යනු කුමක්ද?", options: ["බාහිර පරිසරයේ ඇති අවාසි", "අභ්‍යන්තරව ඇති අඩුපාඩු", "තරඟකරුවන්ගේ ශක්තිය", "රජයේ බදු ප්‍රතිපත්තිය"], correct: 1 },
+            { q: "ව්‍යාපාරයක් ලියාපදිංචි කිරීමේ ප්‍රධාන වාසිය?", options: ["ලාභය වැඩි වීම", "නෛතික පෞරුෂයක් ලැබීම", "බදු ගෙවීමට නොහැකි වීම", "හිමිකරුවන් වැඩි වීම"], correct: 1 },
+            { q: "සැපයුම්කරුවන් යනු ව්‍යාපාරයකට?", options: ["භාණ්ඩ මිලදී ගන්නන්", "අමුද්‍රව්‍ය සපයන්නන්", "ප්‍රාග්ධනය සපයන්නන්", "බදු එකතු කරන්නන්"], correct: 1 },
+            { q: "ප්‍රජාව ව්‍යාපාරයකින් අපේක්ෂා කරන්නේ කුමක්ද?", options: ["පරිසර ආරක්ෂණය", "වැටුප් වැඩි කිරීම", "ලාභ බෙදා ගැනීම", "ණය ලබා ගැනීම"], correct: 0 },
+            { q: "අවශ්‍යතා සහ වුවමනා අතර වෙනස කුමක්ද?", options: ["අවශ්‍යතා විවිධයි, වුවමනා පොදුයි", "අවශ්‍යතා පොදුයි, වුවමනා විවිධයි", "දෙකම එක සමානයි", "කිසිවක් නොවේ"], correct: 1 },
+            { q: "භාණ්ඩයක මූලික ලක්ෂණය වන්නේ?", options: ["අස්පර්ශනීය වීම", "භෞතික පැවැත්මක් තිබීම", "ගබඩා කළ නොහැකි වීම", "වෙන් කළ නොහැකි වීම"], correct: 1 },
+            { q: "පහත ඒවායින් 'සේවාවක්' තෝරන්න.", options: ["සබන්", "පෑන", "ප්‍රවාහනය", "පාන්"], correct: 2 },
+            { q: "මහා පරිමාණ ව්‍යාපාරයක් තීරණය කරන සාධකයක් නොවන්නේ?", options: ["සේවක සංඛ්‍යාව", "යොදවා ඇති ප්‍රාග්ධනය", "ව්‍යාපාරයේ නම", "නිෂ්පාදන ධාරිතාව"], correct: 2 },
+            { q: "ඊ-ව්‍යාපාර (E-Business) යනු?", options: ["පාර අයිනේ කරන ව්‍යාපාර", "ගෙදර සිට කරන ව්‍යාපාර", "අන්තර්ජාලය හරහා කරන ව්‍යාපාර", "විදේශ රටවල කරන ව්‍යාපාර"], correct: 2 },
+            { q: "ව්‍යාපාරයකට ඇති 'අවස්ථාවක්' වන්නේ?", options: ["ප්‍රබල සේවකයින් සිටීම", "නව තාක්ෂණය වෙළඳපොළට පැමිණීම", "මුදල් හිඟ වීම", "ගොඩනැගිල්ලක් නොමැති වීම"], correct: 1 },
+            { q: "ව්‍යාපාරයක සමාජ වගකීම යනු?", options: ["ලාභ ලැබීම පමණක් සිදු කිරීම", "සමාජයට හානි නොවන ලෙස කටයුතු කිරීම", "වැටුප් පමණක් ගෙවීම", "බදු මග හැරීම"], correct: 1 },
+            { q: "ශ්‍රමය යනු කුමක්ද?", options: ["යන්ත්‍ර සූත්‍ර", "පුද්ගලයෙකුගේ කායික හා මානසික කැපවීම", "බැංකු ණය", "ස්වභාවික සම්පත්"], correct: 1 },
+            { q: "ව්‍යාපාර වර්ගීකරණය කළ හැකි එක් පදනමක් වන්නේ?", options: ["අයිතිය", "පාරිභෝගිකයාගේ උස", "ප්‍රදේශයේ වැස්ස", "ව්‍යාපාරයේ වර්ණය"], correct: 0 },
+            { q: "ප්‍රාථමික අංශයේ ව්‍යාපාරයක් වන්නේ?", options: ["බැංකු කටයුතු", "රෙදි විවීම", "ගොවිතැන", "ප්‍රවාහනය"], correct: 2 },
+            { q: "ද්විතියික අංශයට අයත් වන්නේ?", options: ["සංචාරක කර්මාන්තය", "ධීවර කර්මාන්තය", "ගොඩනැගිලි ඉදිකිරීම", "ගුරුවරයෙකුගේ සේවය"], correct: 2 },
+            { q: "තෘතීයික අංශයට (සේවා අංශය) අයත් වන්නේ?", options: ["පතල් කැණීම", "සන්නිවේදනය", "කිරි නිෂ්පාදනය", "තේ වැවීම"], correct: 1 },
+            { q: "සංවිධානාත්මක අවශ්‍යතාවයක් වන්නේ?", options: ["පිපාසය", "ආරක්ෂාව", "ආත්ම අභිමානය", "අවබෝධය"], correct: 1 },
+            { q: "ව්‍යාපාරයක අභ්‍යන්තර පරිසරය කළමනාකරණය කළ හැකිද?", options: ["ඔව්", "නැත", "සමහර විට", "කිසිවක් නොවේ"], correct: 0 },
+            { q: "ගෝලීය පරිසරය යනු කුමක්ද?", options: ["ව්‍යාපාරය ඇතුළත පරිසරය", "මුළු ලෝකයටම බලපාන බාහිර සාධක", "ගමේ පරිසරය", "නිවසේ පරිසරය"], correct: 1 },
+            { q: "තාක්ෂණික පරිසරයේ බලපෑමක් වන්නේ?", options: ["රජය මාරු වීම", "නව මෘදුකාංග හඳුන්වා දීම", "ජනගහනය වැඩි වීම", "වැසි ලැබීම"], correct: 1 },
+            { q: "ව්‍යාපාරයක 'ශක්තියක්' වන්නේ?", options: ["දක්ෂ කළමනාකාරීත්වය", "අඩු තාක්ෂණය", "තරඟකරුවන් වැඩි වීම", "ණය බර"], correct: 0 },
+            { q: "බාහිර පරිසරය ව්‍යාපාරයකට පාලනය කළ හැකිද?", options: ["ඔව්", "නැත", "අර්ධ වශයෙන්", "පාලනය කළ හැක"], correct: 1 },
+            { q: "අවශ්‍යතා සීමිතද අසීමිතද?", options: ["සීමිතයි", "අසීමිතයි", "දෙකම", "කිසිවක් නොවේ"], correct: 0 },
+            { q: "වුවමනා සීමිතද අසීමිතද?", options: ["සීමිතයි", "අසීමිතයි", "දෙකම", "කිසිවක් නොවේ"], correct: 1 },
+            { q: "ස්වභාවික සම්පත් නිෂ්පාදන සාධකවල කුමන කොටසට අයත්ද?", options: ["ශ්‍රමය", "ප්‍රාග්ධනය", "භූමිය", "ව්‍යවසාය"], correct: 2 },
+            { q: "මිනිසා විසින් නිෂ්පාදනය කරනු ලැබූ නැවත නිෂ්පාදනයට යොදන දෑ?", options: ["භූමිය", "ප්‍රාග්ධනය", "ශ්‍රමය", "අමුද්‍රව්‍ය"], correct: 1 },
+            { q: "ව්‍යවසායකයෙකු සතු විය යුතුම ගුණාංගය?", options: ["බියගුලුකම", "නවෝත්පාදනය හා අවදානම් දැරීම", "පොළිය ලැබීම", "නැවත විකිණීම"], correct: 1 },
+            { q: "පෞද්ගලික අංශයේ ව්‍යාපාරයක අරමුණ?", options: ["ලාභය උපරිම කිරීම", "සේවය පමණක් කිරීම", "බදු ගෙවීම", "කලාපය පාලනය කිරීම"], correct: 0 },
+            { q: "රාජ්‍ය අංශයේ ව්‍යාපාරයක ප්‍රධාන අරමුණ?", options: ["වැඩි ලාභ ලැබීම", "පොදු සේවය සැලසීම", "පෞද්ගලික අංශය විනාශ කිරීම", "ණය ලබා ගැනීම"], correct: 1 },
+            { q: "ව්‍යාපාර පසුබිම ඉගෙන ගැනීමේ වැදගත්කම කුමක්ද?", options: ["පමණක් විභාග සමත් වීමට", "ව්‍යාපාරික ලෝකය තේරුම් ගෙන සාර්ථක වීමට", "පොත් විකිණීමට", "රැකියාවක් ලැබීමට"], correct: 1 }
+        ];
+
+        let userAnswers = {};
+
+        function startExam() {
+            document.getElementById('cover').classList.remove('active');
+            document.getElementById('quiz-screen').classList.add('active');
+            renderQuestions();
+            startTimer();
+        }
+
+        function renderQuestions() {
+            const container = document.getElementById('questions-area');
+            container.innerHTML = questions.map((q, idx) => `
+                <div class="q-card" id="card-${idx}">
+                    <p><strong>${idx + 1}. ${q.q}</strong></p>
+                    ${q.options.map((opt, i) => `
+                        <button class="opt-btn" onclick="select(this, ${idx}, ${i})" id="q${idx}o${i}">${opt}</button>
+                    `).join('')}
+                    <button class="clear-btn" onclick="clearAns(${idx})">පිළිතුර මකන්න ✕</button>
+                </div>
+            `).join('');
+        }
+
+        function select(btn, qIdx, oIdx) {
+            userAnswers[qIdx] = oIdx;
+            const parent = btn.parentElement;
+            parent.querySelectorAll('.opt-btn').forEach(b => b.classList.remove('selected'));
+            btn.classList.add('selected');
+            checkFinishVisibility();
+        }
+
+        function clearAns(qIdx) {
+            delete userAnswers[qIdx];
+            const card = document.getElementById(`card-${qIdx}`);
+            card.querySelectorAll('.opt-btn').forEach(b => b.classList.remove('selected'));
+            checkFinishVisibility();
+        }
+
+        function checkFinishVisibility() {
+            const finishBtn = document.getElementById('finish-btn');
+            if (Object.keys(userAnswers).length === questions.length) {
+                finishBtn.style.display = 'block';
+            } else {
+                finishBtn.style.display = 'none';
+            }
+        }
+
+        function startTimer() {
+            let time = 90 * 60;
+            const timerEl = document.getElementById('timer');
+            const interval = setInterval(() => {
+                let m = Math.floor(time / 60);
+                let s = time % 60;
+                timerEl.innerText = `${m}:${s < 10 ? '0' : ''}${s}`;
+                if (time <= 0) { clearInterval(interval); processResults(); }
+                time--;
+            }, 1000);
+        }
+
+        function processResults() {
+            // පළමුව Quiz screen එක සඟවා Loading screen එක පෙන්වන්න
+            document.getElementById('quiz-screen').classList.remove('active');
+            document.getElementById('loading-screen').classList.add('active');
+
+            // තත්පර 5ක (5000ms) විරාමයකින් පසුව ප්‍රතිඵල පෙන්වන්න
+            setTimeout(() => {
+                document.getElementById('loading-screen').classList.remove('active');
+                showResults();
+            }, 5000);
+        }
+
+        function showResults() {
+            document.getElementById('result-screen').classList.add('active');
+            let score = 0;
+            let reviewHTML = "";
+
+            questions.forEach((q, idx) => {
+                const isCorrect = userAnswers[idx] === q.correct;
+                if (isCorrect) score++;
+                
+                reviewHTML += `
+                    <div class="review-item">
+                        <p><strong>${idx + 1}. ${q.q}</strong></p>
+                        <p class="${isCorrect ? 'status-correct' : 'status-wrong'}">
+                            ඔබේ පිළිතුර: ${userAnswers[idx] !== undefined ? q.options[userAnswers[idx]] : "පිළිතුරු දී නැත"}
+                        </p>
+                        ${!isCorrect ? `<p class="status-correct">නිවැරදි පිළිතුර: ${q.options[q.correct]}</p>` : ""}
+                    </div>
+                `;
+            });
+
+            document.getElementById('final-score').innerText = `${score}/50`;
+            document.getElementById('review-area').innerHTML = reviewHTML;
+            window.scrollTo(0,0);
+        }
+    </script>
+</body>
+</html>
